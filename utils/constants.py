@@ -1,18 +1,13 @@
-# utils/constants.py
-# ─────────────────────────────────────────────
-#  IMEMSA · Sistema de Compra de Motores Yamaha
-# ─────────────────────────────────────────────
+
 
 import hashlib
 
-# ── Marca IMEMSA ────────────────────────────────────────────────────────────
 IMEMSA_NAVY  = "#0D2B6E"
 IMEMSA_RED   = "#C41E2E"
 IMEMSA_LIGHT = "#F4F6FA"
 IMEMSA_GRAY  = "#8592A3"
 MAX_ANNUAL_ORDERS = 20
 
-# ── Usuarios del sistema ─────────────────────────────────────────────────────
 def _h(pw: str) -> str:
     return hashlib.sha256(pw.encode()).hexdigest()
 
@@ -62,7 +57,7 @@ USERS: dict[str, dict] = {
         "avatar": "CM",
         "color": "#DC2626",
     },
-    # ── Nuevo usuario: Karla Merino (Tesorería) ──────────────────────────────
+    
     "ratlaco": {
         "password_hash": _h("Imemsa2026*"),
         "name": "Ricardo Atlaco",
@@ -74,9 +69,9 @@ USERS: dict[str, dict] = {
     },
 }
 
-# ── Catálogo de 19 actividades (nombres según Yamaha_StageCatalog col. C) ────
+
 ACTIVITIES_TEMPLATE: list[dict] = [
-    # Fase 1 — Planificación
+    
     {
         "id": 1, "phase": "Planificación",
         "name": "Establecer presupuesto de compras",
@@ -105,7 +100,7 @@ ACTIVITIES_TEMPLATE: list[dict] = [
         "responsible_key": "dgonzalez",
         "days_allocated": 1,
     },
-    # Fase 2 — Pedido y Confirmación
+    
     {
         "id": 5, "phase": "Pedido y Confirmación",
         "name": "Colocación de pedido a Japón",
@@ -127,7 +122,7 @@ ACTIVITIES_TEMPLATE: list[dict] = [
         "responsible_key": "jespinoza",
         "days_allocated": 20,
     },
-    # Fase 3 — Producción Proveedor
+    
     {
         "id": 8, "phase": "Producción Proveedor",
         "name": "Producción de los motores",
@@ -135,7 +130,7 @@ ACTIVITIES_TEMPLATE: list[dict] = [
         "responsible_key": "jespinoza",
         "days_allocated": 90,
     },
-    # Fase 4 — Pedido y Confirmación (post-producción)
+    
     {
         "id": 9, "phase": "Pedido y Confirmación",
         "name": "Sales confirmation",
@@ -143,7 +138,7 @@ ACTIVITIES_TEMPLATE: list[dict] = [
         "responsible_key": "jespinoza",
         "days_allocated": 1,
     },
-    # Fase 5 — Embarque y Pago
+    
     {
         "id": 10, "phase": "Embarque y Pago",
         "name": "Pago de motores",
@@ -186,7 +181,7 @@ ACTIVITIES_TEMPLATE: list[dict] = [
         "responsible_key": "cmuniz",
         "days_allocated": 2,
     },
-    # Fase 6 — Aduana y Recepción
+    
     {
         "id": 16, "phase": "Aduana y Recepción",
         "name": "Pago de impuestos",
