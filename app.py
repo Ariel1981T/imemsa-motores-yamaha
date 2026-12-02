@@ -1,7 +1,4 @@
-# app.py  ─  IMEMSA · Sistema de Compra de Motores Yamaha
-# ══════════════════════════════════════════════════════════
-# Ejecutar:  streamlit run app.py
-# ══════════════════════════════════════════════════════════
+
 
 from __future__ import annotations
 import base64
@@ -31,9 +28,7 @@ from utils.data_manager import (load_data, save_data, create_order,
 from utils.email_utils  import send_activation_email, send_overdue_alert
 
 
-# ══════════════════════════════════════════════════════════
-#  CAPA DE DATOS EN MEMORIA
-# ══════════════════════════════════════════════════════════
+
 
 def _app_data() -> dict:
     if "_app_data_store" not in st.session_state:
@@ -66,9 +61,7 @@ def _app_invalidate() -> None:
     st.session_state.pop("_app_data_store", None)
 
 
-# ══════════════════════════════════════════════════════════
-#  CSS GLOBAL
-# ══════════════════════════════════════════════════════════
+
 
 def inject_css() -> None:
     st.markdown("""
@@ -260,9 +253,7 @@ def inject_css() -> None:
     """, unsafe_allow_html=True)
 
 
-# ══════════════════════════════════════════════════════════
-#  LOGO IMEMSA
-# ══════════════════════════════════════════════════════════
+
 
 def _load_logo_b64() -> str:
     logo_path = os.path.join(os.path.dirname(__file__), "assets", "logo_imemsa.png")
@@ -304,9 +295,7 @@ def logo_login() -> None:
     )
 
 
-# ══════════════════════════════════════════════════════════
-#  HELPERS UI
-# ══════════════════════════════════════════════════════════
+
 
 def _sem_dot(color: str) -> str:
     return f'<span class="semaphore-dot sem-{color}"></span>'
@@ -330,9 +319,7 @@ def _act_row_class(status: str) -> str:
             "blocked": "act-row-blocked"}.get(status, "act-row-pending")
 
 
-# ══════════════════════════════════════════════════════════
-#  HELPERS — MEJORAS v2.1
-# ══════════════════════════════════════════════════════════
+
 
 def _working_days_remaining(due_date_str: str) -> int | None:
     """Días hábiles (lun-vie) entre hoy y la fecha límite. Negativo = vencida."""
@@ -378,11 +365,7 @@ def _log_history(act: dict, username: str, action: str, detail: str = "") -> Non
     })
 
 
-# ══════════════════════════════════════════════════════════
-#  GALERÍA DE EVIDENCIAS — 100% Google Sheets
-#  Hoja: evidencias_data
-#  Columnas: order_id | act_id | filename | user | ts | thumb_b64 | is_image | file_b64
-# ══════════════════════════════════════════════════════════
+
 
 MAX_CELL_CHARS = 45000  # Google Sheets ~50K/celda; margen de seguridad
 
@@ -438,7 +421,7 @@ def _get_evidencias_sheet():
             st.session_state["_evidencias_ws"] = ws
             return ws
 
-        # Migración: agregar file_b64 si no existe
+        
         try:
             headers = ws.row_values(1)
             if "file_b64" not in headers:
@@ -506,17 +489,17 @@ def _save_evidence_to_sheets(
     try:
         thumb_b64 = _compress_image(file_bytes, file_name)
 
-        # Subir archivo completo a Cloudinary
+        
         file_url = _upload_to_cloudinary(file_bytes, file_name, order_id, act_id)
 
-        # Fallback: base64 en Sheets si cabe y Cloudinary no funcionó
+        
         file_b64 = ""
         if not file_url:
             candidate = base64.b64encode(file_bytes).decode()
             if len(candidate) <= MAX_CELL_CHARS:
                 file_b64 = candidate
 
-        # Guardar en hoja: file_b64 contiene URL de Cloudinary o base64
+        
         file_data = file_url or file_b64
 
         ws = _get_evidencias_sheet()
@@ -602,8 +585,7 @@ def _delete_evidence(sheet_row: int, cloudinary_url: str = "") -> bool:
                     api_secret=st.secrets["cloudinary"]["api_secret"],
                     secure=True,
                 )
-                # Extraer public_id de la URL
-                # URL: https://res.cloudinary.com/.../raw/upload/v123/imemsa_evidencias/file.xlsx
+                
                 parts = cloudinary_url.split("/upload/")
                 if len(parts) == 2:
                     public_id = parts[1].split("/", 1)[1] if "/" in parts[1] else parts[1]
@@ -612,11 +594,11 @@ def _delete_evidence(sheet_row: int, cloudinary_url: str = "") -> bool:
             except Exception as e:
                 print(f"[CLOUDINARY DELETE ERROR] {e}")
 
-        # Eliminar fila de Google Sheets
+        
         ws = _get_evidencias_sheet()
         if ws:
             ws.delete_rows(sheet_row)
-            # Invalidar cache
+            
             st.session_state.pop("_evidencias_rows", None)
             st.session_state.pop("_evidencias_ws", None)
             print(f"[EVIDENCE DELETED] Fila {sheet_row}")
@@ -631,7 +613,7 @@ def _render_evidence_gallery(act: dict, order_id: int) -> None:
     """Muestra la galería de evidencias con descarga y opción de eliminar."""
     evidences = _load_evidences_for_act(order_id, act["id"])
 
-    # Compatibilidad: evidencia antigua solo con nombre
+    
     if not evidences and act.get("evidence_name"):
         evidences = [{
             "name": act["evidence_name"], "user": "—",
@@ -659,7 +641,7 @@ def _render_evidence_gallery(act: dict, order_id: int) -> None:
                 file_b64  = ev.get("file_b64", "")
                 sheet_row = ev.get("sheet_row", 0)
 
-                # ── VISTA PREVIA ──────────────────────────────
+                
                 if ev.get("legacy"):
                     st.markdown(
                         f'<div style="padding:10px;background:#FFF8F0;border:1.5px solid #F59E0B;'
@@ -690,7 +672,7 @@ def _render_evidence_gallery(act: dict, order_id: int) -> None:
                         unsafe_allow_html=True,
                     )
 
-                # ── BOTÓN DE DESCARGA ────────────────────────────
+                
                 if file_b64 and file_b64.startswith("http"):
                     st.markdown(
                         f'<a href="{file_b64}" target="_blank" '
@@ -733,7 +715,7 @@ def _render_evidence_gallery(act: dict, order_id: int) -> None:
                     except Exception as e:
                         st.caption(f"⚠️ Error: {e}")
 
-                # ── BOTÓN ELIMINAR — solo quien subió o admin ────
+                
                 if sheet_row and not ev.get("legacy"):
                     can_delete = is_admin or user == current_name
                     if can_delete:
@@ -804,14 +786,12 @@ def _export_order_excel(order: dict) -> bytes:
 
         acts = order.get("activities", [])
 
-        # ──────────────────────────────────────────────────
-        #  HOJA 1: ACTIVIDADES
-        # ──────────────────────────────────────────────────
+       
         ws = wb.active
         ws.title = "Actividades"
         ws.sheet_properties.tabColor = navy
 
-        # Título
+        
         ws.merge_cells("A1:L1")
         c = ws["A1"]
         c.value     = f"IMEMSA  ·  {order['order_number']}  —  {order['motor_model']}"
@@ -820,7 +800,7 @@ def _export_order_excel(order: dict) -> bytes:
         c.alignment = Alignment(horizontal="center", vertical="center")
         ws.row_dimensions[1].height = 30
 
-        # Resumen
+        
         ws.merge_cells("A2:L2")
         c = ws["A2"]
         c.value     = (f"Cantidad: {order['quantity']} u.  ·  Monto/OC: {order['supplier']}"
@@ -830,7 +810,7 @@ def _export_order_excel(order: dict) -> bytes:
         c.fill      = PatternFill("solid", fgColor=gray_l)
         ws.row_dimensions[2].height = 18
 
-        # Encabezados
+        
         headers = ["#", "Fase", "Actividad", "Responsable", "Estado",
                    "Días asignados", "Inicio", "Límite", "Cierre",
                    "Días reales", "Diferencia", "Cumplimiento"]
@@ -842,13 +822,13 @@ def _export_order_excel(order: dict) -> bytes:
             c.border    = thin_border
         ws.row_dimensions[3].height = 24
 
-        # Datos de actividades
+        
         for r, act in enumerate(acts, 4):
             resp = USERS.get(act.get("responsible_key", ""), {})
             st_  = act.get("status", "pending")
             bg   = fills.get(st_, white)
 
-            # Calcular días reales y diferencia
+            
             days_alloc = act.get("days_allocated", 0)
             start_str  = act.get("start_date", "")
             close_str  = act.get("completion_date", "")
@@ -860,7 +840,7 @@ def _export_order_excel(order: dict) -> bytes:
                 try:
                     d_start = datetime.strptime(start_str, "%Y-%m-%d").date()
                     d_close = datetime.strptime(close_str, "%Y-%m-%d").date()
-                    # Contar días hábiles
+                    
                     real = 0
                     current = d_start
                     while current < d_close:
@@ -888,24 +868,22 @@ def _export_order_excel(order: dict) -> bytes:
                 c.border    = thin_border
             ws.row_dimensions[r].height = 20
 
-        # Anchos de columna
+        
         widths = [5, 24, 38, 22, 14, 12, 13, 13, 13, 12, 12, 14]
         for i, w in enumerate(widths, 1):
             ws.column_dimensions[get_column_letter(i)].width = w
 
-        # ──────────────────────────────────────────────────
-        #  HOJA 2: MÉTRICAS Y ANÁLISIS
-        # ──────────────────────────────────────────────────
+        
         wm = wb.create_sheet("Métricas")
         wm.sheet_properties.tabColor = red_c
 
-        # Calcular métricas globales
+        
         completed_acts = [a for a in acts if a.get("status") == "completed"]
         total_acts     = len(acts)
         done_count     = len(completed_acts)
         pending_count  = total_acts - done_count
 
-        # Días reales por actividad completada
+        
         real_days_list = []
         alloc_days_list = []
         on_time_count = 0
@@ -940,7 +918,7 @@ def _export_order_excel(order: dict) -> bytes:
         efficiency  = round((total_alloc / total_real * 100), 1) if total_real > 0 else 0
         on_time_pct = round(on_time_count / len(real_days_list) * 100, 1) if real_days_list else 0
 
-        # Ciclo total del pedido (primera actividad inicio → última cierre)
+        
         cycle_start = ""
         cycle_end   = ""
         cycle_days  = ""
@@ -964,7 +942,7 @@ def _export_order_excel(order: dict) -> bytes:
             except Exception:
                 pass
 
-        # ── Título
+        
         wm.merge_cells("A1:H1")
         c = wm["A1"]
         c.value = f"📊  MÉTRICAS DEL PEDIDO  ·  {order['order_number']}"
@@ -973,7 +951,7 @@ def _export_order_excel(order: dict) -> bytes:
         c.alignment = Alignment(horizontal="center", vertical="center")
         wm.row_dimensions[1].height = 30
 
-        # ── KPIs principales (fila 3-4)
+        
         kpis = [
             (f"{done_count}/{total_acts}", "Actividades completadas"),
             (f"{on_time_pct}%", "Cumplimiento a tiempo"),
@@ -998,7 +976,7 @@ def _export_order_excel(order: dict) -> bytes:
         wm.row_dimensions[3].height = 28
         wm.row_dimensions[4].height = 28
 
-        # ── Tabla: Análisis por responsable (fila 6+)
+        
         r = 6
         wm.merge_cells(f"A{r}:F{r}")
         c = wm.cell(row=r, column=1, value="📋  ANÁLISIS POR RESPONSABLE")
@@ -1017,7 +995,7 @@ def _export_order_excel(order: dict) -> bytes:
             c.border = thin_border
         r += 1
 
-        # Agrupar por responsable
+        
         resp_stats: dict[str, dict] = {}
         for act in acts:
             rk = act.get("responsible_key", "")
@@ -1062,7 +1040,7 @@ def _export_order_excel(order: dict) -> bytes:
                 c.border = thin_border
             r += 1
 
-        # ── Tabla: Análisis por fase (fila r+2)
+        
         r += 2
         wm.merge_cells(f"A{r}:F{r}")
         c = wm.cell(row=r, column=1, value="📋  ANÁLISIS POR FASE")
@@ -1081,7 +1059,7 @@ def _export_order_excel(order: dict) -> bytes:
             c.border = thin_border
         r += 1
 
-        # Agrupar por fase
+        
         phase_stats: dict[str, dict] = {}
         for act in acts:
             ph = act.get("phase", "Sin fase")
@@ -1118,14 +1096,14 @@ def _export_order_excel(order: dict) -> bytes:
                 c.alignment = Alignment(horizontal="center" if col > 1 else "left",
                                         vertical="center", wrap_text=True)
                 c.border = thin_border
-                # Color: rojo si excedida, verde si a tiempo
+                
                 if col == 6 and isinstance(val, int):
                     c.fill = PatternFill("solid",
                                          fgColor=green_l if val >= 0 else red_l)
             r += 1
         phase_chart_end = r - 1
 
-        # ── Gráfica: Días asignados vs reales por fase
+        
         if phase_chart_end >= phase_chart_start:
             chart = BarChart()
             chart.type = "col"
@@ -1147,17 +1125,17 @@ def _export_order_excel(order: dict) -> bytes:
             chart.add_data(data_real,  titles_from_data=True)
             chart.set_categories(cats)
 
-            # Colores IMEMSA
+            
             chart.series[0].graphicalProperties.solidFill = navy
             chart.series[1].graphicalProperties.solidFill = red_c
 
             wm.add_chart(chart, f"A{r + 1}")
 
-        # Anchos de columna hoja Métricas
+        
         for i, w in enumerate([26, 14, 14, 16, 14, 14, 14, 14], 1):
             wm.column_dimensions[get_column_letter(i)].width = w
 
-        # ── Footer con fecha de generación
+        
         footer_row = r + 18
         wm.merge_cells(f"A{footer_row}:H{footer_row}")
         c = wm.cell(row=footer_row, column=1,
@@ -1175,9 +1153,7 @@ def _export_order_excel(order: dict) -> bytes:
         return b""
 
 
-# ══════════════════════════════════════════════════════════
-#  ALERTA AUTOMÁTICA DIARIA (8:00 am)
-# ══════════════════════════════════════════════════════════
+
 
 def _check_daily_alerts() -> None:
     """Se ejecuta una vez por día al detectar la primera sesión activa a partir de las 8am."""
@@ -1207,9 +1183,7 @@ def _check_daily_alerts() -> None:
                 )
 
 
-# ══════════════════════════════════════════════════════════
-#  PÁGINA 1 — LOGIN
-# ══════════════════════════════════════════════════════════
+
 
 def page_login() -> None:
     st.markdown("""
@@ -1386,9 +1360,7 @@ def page_login() -> None:
         )
 
 
-# ══════════════════════════════════════════════════════════
-#  SIDEBAR NAVEGACIÓN
-# ══════════════════════════════════════════════════════════
+
 
 def render_sidebar() -> str:
     user = st.session_state["user"]
@@ -1481,9 +1453,7 @@ def _send_overdue_alerts(data: dict) -> None:
         st.toast("No se pudo enviar correos (verifica SMTP).", icon="⚠️")
 
 
-# ══════════════════════════════════════════════════════════
-#  PÁGINA 2 — TABLERO DE PEDIDOS
-# ══════════════════════════════════════════════════════════
+
 
 def page_dashboard() -> None:
     data         = _app_data()
@@ -1539,7 +1509,7 @@ def page_dashboard() -> None:
             )
         st.markdown("<br>", unsafe_allow_html=True)
 
-    # ── FILTROS ──────────────────────────────────────────────
+    
     st.markdown('<div class="section-header" style="font-size:1.1rem;">🔍 Filtros</div>',
                 unsafe_allow_html=True)
     resp_names = sorted({
@@ -1649,9 +1619,7 @@ def _render_order_card(order: dict) -> None:
                     )
 
 
-# ══════════════════════════════════════════════════════════
-#  PÁGINA 3 — ACTIVIDADES DEL PEDIDO
-# ══════════════════════════════════════════════════════════
+
 
 def page_activities() -> None:
 
@@ -1718,7 +1686,7 @@ def page_activities() -> None:
         unsafe_allow_html=True,
     )
 
-    # ── EXPORTAR ─────────────────────────────────────────────
+    
     col_exp, _ = st.columns([1, 4])
     with col_exp:
         excel_bytes = _export_order_excel(order)
@@ -1797,7 +1765,7 @@ def _render_activity_row(act: dict, order: dict, user: dict, data: dict) -> None
         unsafe_allow_html=True,
     )
 
-    # ── Galería de evidencias — visible para TODOS los usuarios ────────────
+    
     _render_evidence_gallery(act, order["id"])
 
     if is_mine and status == "in_progress":
@@ -1817,7 +1785,7 @@ def _render_activity_row(act: dict, order: dict, user: dict, data: dict) -> None
                         st.error("📎 Debes subir al menos una evidencia antes de cerrar la actividad.")
                         st.stop()
 
-                    # Guardar cada archivo de evidencia
+                    
                     ev_names = []
                     with st.spinner("💾 Guardando evidencia…"):
                         for ev_file in evidence:
@@ -1864,7 +1832,7 @@ def _render_activity_row(act: dict, order: dict, user: dict, data: dict) -> None
             unsafe_allow_html=True,
         )
 
-    # ── HISTORIAL DE CAMBIOS ─────────────────────────────
+    
     history = act.get("history", [])
     if history:
         with st.expander(f"🕐  Historial  ({len(history)} entrada(s))", expanded=False):
@@ -1881,7 +1849,7 @@ def _render_activity_row(act: dict, order: dict, user: dict, data: dict) -> None
                     unsafe_allow_html=True,
                 )
 
-    # ── COMENTARIOS ─────────────────────────────────────
+    
     comments = act.get("comments", [])
     exp_label = f"💬  Comentarios  ({len(comments)})" if comments else "💬  Agregar comentario"
     with st.expander(exp_label, expanded=False):
@@ -1899,7 +1867,7 @@ def _render_activity_row(act: dict, order: dict, user: dict, data: dict) -> None
                                        placeholder="Escribe un comentario sobre esta actividad…")
             if st.form_submit_button("➕  Agregar comentario", use_container_width=True):
                 if new_comment.strip():
-                    # Agregar en data y guardar
+                    
                     for o in data["orders"]:
                         if o["id"] == order["id"]:
                             for a in o.get("activities", []):
@@ -1920,9 +1888,7 @@ def _render_activity_row(act: dict, order: dict, user: dict, data: dict) -> None
                     st.warning("El comentario no puede estar vacío.")
 
 
-# ══════════════════════════════════════════════════════════
-#  PÁGINA 4 — NUEVO PEDIDO (solo David González)
-# ══════════════════════════════════════════════════════════
+
 
 def page_new_order() -> None:
     user = st.session_state["user"]
@@ -2000,9 +1966,7 @@ def page_new_order() -> None:
 
 
 
-# ══════════════════════════════════════════════════════════
-#  MAIN ROUTER
-# ══════════════════════════════════════════════════════════
+
 
 def main() -> None:
     inject_css()
