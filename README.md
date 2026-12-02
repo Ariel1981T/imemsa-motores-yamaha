@@ -1,6 +1,6 @@
 # IMEMSA · Sistema de Compra de Motores Yamaha 🚤
 
-Sistema web profesional para el seguimiento del **proceso transversal de compra de motores Yamaha**, desarrollado con Python y Streamlit.
+Sistema  para el seguimiento del **proceso transversal de compra de motores Yamaha**
 
 ---
 
@@ -66,34 +66,12 @@ Sistema web profesional para el seguimiento del **proceso transversal de compra 
 
 ---
 
-## 🚀 Instalación y ejecución local
 
-```bash
-# 1. Clonar el repositorio
-git clone https://github.com/imemsa/motores-yamaha.git
-cd motores-yamaha
-
-# 2. Crear entorno virtual
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
-
-# 3. Instalar dependencias
-pip install -r requirements.txt
-
-# 4. Ejecutar la aplicación
-streamlit run app.py
-```
 
 La aplicación se abre en `http://localhost:8501`
 
 ---
 
-## ☁️ Despliegue en Streamlit Cloud
-
-1. Haz fork / push del repositorio a GitHub  
-2. Entra a [share.streamlit.io](https://share.streamlit.io) → **New app**  
-3. Conecta el repo, elige `app.py` como archivo principal  
-4. En **Advanced settings → Secrets**, agrega tu configuración SMTP:
 
 ```toml
 [smtp]
@@ -104,9 +82,7 @@ password = "tu_contraseña_app"
 from     = "IMEMSA Motores <noreply@imemsa.com.mx>"
 ```
 
-> ⚠️ **Nota sobre persistencia de datos en Streamlit Cloud**: el sistema de archivos se reinicia en cada deployment. Para producción, se recomienda migrar el almacenamiento a **Google Sheets** (via `gspread`) o **Supabase** (PostgreSQL gratuito). Contacta al administrador del sistema para configurar.
 
----
 
 ## 📁 Estructura del proyecto
 
@@ -129,15 +105,4 @@ imemsa_motores/
     └── orders.json          # Base de datos local (auto-generado)
 ```
 
----
 
-## 🛠️ Personalización
-
-- **Cambiar contraseñas**: editar `utils/constants.py` → función `_h("nueva_contraseña")`
-- **Modificar actividades**: editar `ACTIVITIES_TEMPLATE` en `utils/constants.py`
-- **Agregar usuarios**: agregar entrada en el dict `USERS` en `utils/constants.py`
-- **Colores IMEMSA**: `IMEMSA_NAVY = "#0D2B6E"` y `IMEMSA_RED = "#C41E2E"`
-
----
-
-© 2024 IMEMSA · Desarrollado por el equipo de Sistemas
