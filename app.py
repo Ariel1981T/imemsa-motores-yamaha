@@ -367,7 +367,7 @@ def _log_history(act: dict, username: str, action: str, detail: str = "") -> Non
 
 
 
-MAX_CELL_CHARS = 45000  # Google Sheets ~50K/celda; margen de seguridad
+MAX_CELL_CHARS = 45000  
 
 
 def _compress_image(file_bytes: bytes, file_name: str,
@@ -549,7 +549,7 @@ def _load_evidences_for_act(order_id: int, act_id: int) -> list[dict]:
             return []
         COL = {h: i for i, h in enumerate(all_rows[0])}
         result = []
-        for row_idx, row in enumerate(all_rows[1:], start=2):  # fila 2+ en Sheets
+        for row_idx, row in enumerate(all_rows[1:], start=2):  
             if len(row) < 3:
                 continue
             if (str(row[COL.get("order_id", 0)]) == str(order_id) and
@@ -574,7 +574,7 @@ def _load_evidences_for_act(order_id: int, act_id: int) -> list[dict]:
 def _delete_evidence(sheet_row: int, cloudinary_url: str = "") -> bool:
     """Elimina una evidencia de Sheets y opcionalmente de Cloudinary."""
     try:
-        # Eliminar de Cloudinary si existe
+        
         if cloudinary_url and cloudinary_url.startswith("http"):
             try:
                 import cloudinary
@@ -1463,7 +1463,7 @@ def page_dashboard() -> None:
     completed    = [o for o in orders if o["status"] == "completed"]
     sem          = get_semaphore_summary(data)
     year         = datetime.today().year
-    annual_count = len(orders)  # todos los pedidos activos + completados (no cancelados)
+    annual_count = len(orders)  
 
     st.markdown(
         f'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">'
