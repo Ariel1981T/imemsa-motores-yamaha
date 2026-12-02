@@ -1,8 +1,4 @@
-# utils/email_utils.py
-# ──────────────────────────────────────────────────────────────────
-#  Envío de correos de alerta (semáforo rojo / activación de tarea)
-#  Configura SMTP en .streamlit/secrets.toml
-# ──────────────────────────────────────────────────────────────────
+
 
 from __future__ import annotations
 import smtplib
