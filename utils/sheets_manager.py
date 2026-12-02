@@ -1,25 +1,10 @@
-# utils/sheets_manager.py  v2.0
-# ────────────────────────────────────────────────────────────
-#  Persistencia en Google Sheets — formato v2
-#
-#  Formato v1 (anterior): todo el JSON en una sola celda A1
-#  Formato v2 (nuevo):    metadata en A1, un pedido por fila
-#
-#  Estructura:
-#    Fila A1  → {"version":2, "last_order_seq":N, ...}
-#    Fila A2  → JSON completo del pedido 1
-#    Fila A3  → JSON completo del pedido 2
-#    ...
-#
-#  Capacidad: ~8,500 chars por pedido << límite de 50,000 por celda
-#  Pedidos soportados: ilimitados en la práctica
-# ────────────────────────────────────────────────────────────
+
 
 from __future__ import annotations
 import json
 
 
-# ── Detección dinámica ────────────────────────────────────────────────────────
+
 def _gsheets_available() -> bool:
     try:
         import gspread                                              # noqa: F401
@@ -32,7 +17,6 @@ def _gsheets_available() -> bool:
         return False
 
 
-# ── Cliente gspread ───────────────────────────────────────────────────────────
 def _get_client():
     import gspread
     import streamlit as st
@@ -56,7 +40,7 @@ def _get_worksheet():
     try:
         ws = sh.worksheet("orders_data")
     except Exception:
-        # Crear hoja nueva con metadata v2 inicial
+        
         ws = sh.add_worksheet(title="orders_data", rows=200, cols=2)
         meta = json.dumps({
             "version": 2,
@@ -67,7 +51,7 @@ def _get_worksheet():
     return ws
 
 
-# ── Detectar formato ──────────────────────────────────────────────────────────
+
 def _is_v2(raw_a1: str) -> bool:
     """Devuelve True si la celda A1 contiene metadata v2."""
     try:
@@ -77,7 +61,7 @@ def _is_v2(raw_a1: str) -> bool:
         return False
 
 
-# ── API pública ───────────────────────────────────────────────────────────────
+
 
 def load_from_sheets() -> dict:
     """
@@ -91,12 +75,12 @@ def load_from_sheets() -> dict:
         if not raw_a1.strip():
             return {"orders": [], "last_order_seq": 0}
 
-        # ── Formato v1: todo el JSON en A1 (compatibilidad) ──────────────────
+        
         if not _is_v2(raw_a1):
             print("[SHEETS v1] Leyendo formato legacy (todo en A1)")
             return json.loads(raw_a1)
 
-        # ── Formato v2: metadata en A1, pedidos en filas ─────────────────────
+        
         meta        = json.loads(raw_a1)
         seq         = meta.get("last_order_seq", 0)
         total       = meta.get("total_orders", 0)
@@ -104,12 +88,12 @@ def load_from_sheets() -> dict:
         if total == 0:
             return {"orders": [], "last_order_seq": seq}
 
-        # Leer todas las filas de pedidos de una sola llamada (eficiente)
-        last_row    = total + 1          # fila 2 a fila (total+1)
-        all_values  = ws.col_values(1)   # columna A completa
+        
+        last_row    = total + 1          
+        all_values  = ws.col_values(1)   
 
         orders = []
-        for i in range(1, total + 1):    # índice 0 = A1 (metadata)
+        for i in range(1, total + 1):    
             if i < len(all_values) and all_values[i]:
                 try:
                     order = json.loads(all_values[i])
@@ -150,35 +134,35 @@ def save_to_sheets(data: dict) -> bool:
         orders  = clean.get("orders", [])
         seq     = clean.get("last_order_seq", len(orders))
 
-        # ── Si sigue en v1, migrar automáticamente ────────────────────────────
+        
         if not _is_v2(raw_a1):
             print("[SHEETS] Detectado formato v1 — migrando a v2 automáticamente...")
 
-        # ── Escribir metadata en A1 ───────────────────────────────────────────
+        
         meta = json.dumps({
             "version":        2,
             "last_order_seq": seq,
             "total_orders":   len(orders),
         }, ensure_ascii=False)
 
-        # ── Preparar batch: A1=meta, A2...AN=pedidos ──────────────────────────
+        
         batch_values = [[meta]]
         for order in orders:
             payload = json.dumps(order, ensure_ascii=False)
             batch_values.append([payload])
             print(f"  [v2] {order.get('order_number','?')} → {len(payload)} chars")
 
-        # ── Limpiar filas extra si hay menos pedidos que antes ────────────────
+        
         current_rows = ws.row_count
-        needed_rows  = len(batch_values) + 10   # +10 de margen
+        needed_rows  = len(batch_values) + 10   
         if current_rows < needed_rows:
             ws.add_rows(needed_rows - current_rows)
 
-        # ── Escritura única en batch (una sola llamada a la API) ──────────────
+        
         range_end = f"A{len(batch_values)}"
         ws.update(range_name=f"A1:{range_end}", values=batch_values)
 
-        # ── Limpiar filas sobrantes (si se borraron pedidos) ──────────────────
+        
         last_used_row = len(batch_values)
         total_rows    = ws.row_count
         if total_rows > last_used_row + 1:
@@ -192,5 +176,5 @@ def save_to_sheets(data: dict) -> bool:
         return False
 
 
-# ── Referencia de tipo (no se usa en lógica) ──────────────────────────────────
+
 USE_SHEETS: bool = False
