@@ -1,7 +1,4 @@
-# utils/data_manager.py
-# ─────────────────────────────────────────────
-#  Gestión de datos: lectura / escritura JSON
-# ─────────────────────────────────────────────
+
 
 from __future__ import annotations
 import json
@@ -14,7 +11,7 @@ from utils.constants import ACTIVITIES_TEMPLATE, USERS
 DATA_FILE = os.path.join("data", "orders.json")
 
 
-# ── Helpers de fecha ────────────────────────────────────────────────────────
+
 
 def today_str() -> str:
     return datetime.today().strftime("%Y-%m-%d")
@@ -35,7 +32,7 @@ def add_business_days(start: datetime, days: int) -> datetime:
     return d
 
 
-# ── Semáforo ─────────────────────────────────────────────────────────────────
+
 
 def get_semaphore(activity: dict) -> str:
     """
@@ -69,7 +66,7 @@ def get_semaphore(activity: dict) -> str:
         return "red"
 
 
-# ── Carga / Guardado ────────────────────────────────────────────────────────
+
 
 def _ensure_data_dir() -> None:
     os.makedirs("data", exist_ok=True)
@@ -117,7 +114,7 @@ def save_data(data: dict) -> None:
     _local_write(data)
 
 
-# ── Creación de pedido ────────────────────────────────────────────────────────
+
 
 def create_order(
     data: dict,
@@ -145,7 +142,7 @@ def create_order(
     seq = data.get("last_order_seq", 0) + 1
     order_number = f"IMEMSA-YAM-{year}-{seq:03d}"
 
-    # Construir lista de actividades a partir de la plantilla
+    
     activities: list[dict] = []
     for tmpl in ACTIVITIES_TEMPLATE:
         act = deepcopy(tmpl)
@@ -160,7 +157,7 @@ def create_order(
         act["closure_requested_at"] = None
         activities.append(act)
 
-    # Activar la primera actividad
+    
     _activate_activity(activities, 0)
 
     order: dict = {
@@ -201,7 +198,7 @@ def _calc_progress(activities: list[dict]) -> int:
     return round((completed / len(activities)) * 100)
 
 
-# ── Solicitar cierre de actividad ────────────────────────────────────────────
+
 
 def request_closure(
     data: dict,
@@ -233,7 +230,7 @@ def request_closure(
     return True, "Solicitud de cierre enviada. La actividad se marcará como completada al 100 %."
 
 
-# ── Aprobar cierre (automático al solicitar) ─────────────────────────────────
+
 
 def approve_closure(
     data: dict,
@@ -254,7 +251,7 @@ def approve_closure(
     act["status"]           = "completed"
     act["completion_date"]  = today_str()
 
-    # Activar la siguiente actividad pendiente
+    
     alerts: list[dict] = []
     acts = order["activities"]
     current_idx = next((i for i, a in enumerate(acts) if a["id"] == activity_id), -1)
@@ -262,7 +259,7 @@ def approve_closure(
     if next_idx < len(acts):
         _activate_activity(acts, next_idx)
         next_act = acts[next_idx]
-        # Construir alerta para el responsable de la siguiente actividad
+        
         responsible_key = next_act.get("responsible_key", "")
         user_info = USERS.get(responsible_key, {})
         alerts.append({
@@ -273,14 +270,14 @@ def approve_closure(
             "due_date": next_act.get("due_date", ""),
         })
     else:
-        # Última actividad completada → cerrar pedido
+        
         order["status"] = "completed"
 
     order["progress"] = _calc_progress(acts)
     return True, "Actividad cerrada y siguiente actividad activada.", alerts
 
 
-# ── Consultas ────────────────────────────────────────────────────────────────
+
 
 def get_orders_for_user(data: dict, username: str) -> list[dict]:
     """Regresa todos los pedidos activos (todos los usuarios pueden ver todos)."""
@@ -333,7 +330,7 @@ def get_red_activities(data: dict) -> list[dict]:
     return results
 
 
-# ── Utilidades privadas ───────────────────────────────────────────────────────
+
 
 def _find_order(data: dict, order_id: int) -> Optional[dict]:
     return next((o for o in data["orders"] if o["id"] == order_id), None)
